@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { registryPages } from "@/lib/registry";
 import { CHAIN_ID, CONTRACT_ADDRESS, DEMO_DELIVERY, DEMO_RUBRIC, EXPLORER, GITHUB, txUrl } from "@/lib/config";
 import {
   PAGE_SIZE,
@@ -287,9 +288,8 @@ export function ScoreBondApp() {
     const first = await listBonds(0, 1);
     const n = first.total;
     setTotal(n);
-    const start = Math.max(0, n - count);
-    const page = await listBonds(start, Math.min(count, n));
-    const ids = page.items.map((x) => x[0]).reverse();
+    const pages = await Promise.all(registryPages(n, count).map((p) => listBonds(p.start, p.limit)));
+    const ids = pages.flatMap((page) => page.items.map((x) => x[0])).reverse();
     const bonds = (await Promise.all(ids.map((id) => getBond(id)))).filter(Boolean) as Bond[];
     setRows(bonds);
     setLoaded(ids.length);
