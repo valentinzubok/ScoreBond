@@ -372,17 +372,21 @@ export function ScoreBondApp() {
   const bondWei = toWei(bondGen);
 
   const doOpen = () => {
-    const before = credit;
+    // Snapshot BEFORE the call: an id that already exists (even our own) cannot be opened again.
+    let before: Awaited<ReturnType<typeof getBond>> = null;
+    let creditBefore = BigInt(0);
     void run(
       "open_bond",
-      () =>
-        openBond(
+      async () => {
+        [before, creditBefore] = await Promise.all([getBond(bid), getCredit(acct)]);
+        return openBond(
           acct,
           provider,
           { id: bid, client, title, rubric, passScore, deliveries: promised, deliveryWindow, scoreWindow, rounds: roundsReq, interval, bond: bondWei },
           onStage,
-        ),
-      async () => openOutcome(await getBond(bid), acct, before, await getCredit(acct), BigInt(bondWei || "0")),
+        );
+      },
+      async () => openOutcome(before, await getBond(bid), acct, creditBefore, await getCredit(acct), BigInt(bondWei || "0")),
     );
   };
 

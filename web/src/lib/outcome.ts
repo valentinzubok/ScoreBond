@@ -25,27 +25,38 @@ const fmt = (wei: bigint) => {
 
 export type BondSeen = { provider: string; bond: string } | null;
 
-/** After open_bond: did a bond with this id appear, posted by this account? */
+/**
+ * After open_bond. `before` is the bond under this id read BEFORE the call, `after` the one read
+ * after it. A bond that is there afterwards is not proof that this call posted it: the id may
+ * already have been taken, also by the same account, and then the contract refuses in its return
+ * value and books the whole amount sent as a credit.
+ */
 export function openOutcome(
-  bond: BondSeen,
+  before: BondSeen,
+  after: BondSeen,
   me: string,
   creditBefore: bigint,
   creditAfter: bigint,
   sent: bigint,
 ): Outcome {
-  if (bond && bond.provider.toLowerCase() === me.toLowerCase()) {
-    return { verdict: "done", title: "Bond posted", detail: `${fmt(BigInt(bond.bond))} GEN is escrowed under the rubric you wrote.` };
-  }
-  if (creditAfter - creditBefore >= sent && sent > BigInt(0)) {
+  const title = "The bond was NOT posted";
+  const why = before ? "A bond with this id already exists; the contract did not create a new one" : "The contract refused it";
+  if (sent > BigInt(0) && creditAfter - creditBefore >= sent) {
     return {
       verdict: "refused",
-      title: "The bond was NOT posted",
-      detail: `The contract refused it and kept your ${fmt(sent)} GEN as a credit. Take it back with "take it back".`,
+      title,
+      detail: `${why}. Your ${fmt(sent)} GEN was booked as a credit, not escrowed. Take it back with "take it back".`,
       credit: (creditAfter - creditBefore).toString(),
     };
   }
-  if (bond) {
-    return { verdict: "refused", title: "The bond was NOT posted", detail: "A bond with this id already belongs to another account." };
+  if (before) {
+    return { verdict: "refused", title, detail: `${why}. The ${fmt(sent)} GEN you sent is booked as a credit; it shows here once the chain reflects it.` };
+  }
+  if (after && after.provider.toLowerCase() === me.toLowerCase()) {
+    return { verdict: "done", title: "Bond posted", detail: `${fmt(BigInt(after.bond))} GEN is escrowed under the rubric you wrote.` };
+  }
+  if (after) {
+    return { verdict: "refused", title, detail: "A bond with this id already belongs to another account." };
   }
   return {
     verdict: "pending",
