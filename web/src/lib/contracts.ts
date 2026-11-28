@@ -1,3 +1,4 @@
+import { emptyUnlessTransport } from "./readError";
 import { chainAddress } from "./address";
 import { CONTRACT_ADDRESS } from "./config";
 import { type Address, type TxStage, parseJson, readContract, writeAndWait } from "./genlayer";
@@ -91,24 +92,24 @@ export async function getBond(id: string): Promise<Bond | null> {
   try {
     const b = parseJson<Bond>(await read("get_bond", [id]), {} as Bond);
     return b.bond_id ? b : null;
-  } catch {
-    return null;
+  } catch (e) {
+    return emptyUnlessTransport(e, null);
   }
 }
 export async function getDelivery(id: string, n: number): Promise<Delivery | null> {
   try {
     const d = parseJson<Delivery>(await read("get_delivery", [id, n]), {} as Delivery);
     return d.n ? d : null;
-  } catch {
-    return null;
+  } catch (e) {
+    return emptyUnlessTransport(e, null);
   }
 }
 export async function getRound(id: string, n: number, k: number): Promise<RoundRecord | null> {
   try {
     const r = parseJson<RoundRecord>(await read("get_round", [id, n, k]), {} as RoundRecord);
     return r.bond_id ? r : null;
-  } catch {
-    return null;
+  } catch (e) {
+    return emptyUnlessTransport(e, null);
   }
 }
 export async function getSchedule(id: string): Promise<Schedule | null> {
@@ -128,8 +129,8 @@ export async function getRecentEvents(count = 10): Promise<EventRow[]> {
 export async function getCredit(address: string): Promise<bigint> {
   try {
     return BigInt((await read("get_credit", [chainAddress(address)])) || "0");
-  } catch {
-    return BigInt(0);
+  } catch (e) {
+    return emptyUnlessTransport(e, BigInt(0));
   }
 }
 
