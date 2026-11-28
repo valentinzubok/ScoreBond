@@ -15,6 +15,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT" /></a>
 </p>
 
+**Demo run on chain.** `met-1` scored 100 against a bar of 70 and the provider took the 2 GEN back; `breach-1` scored 100 and 15 and the client took the 3 GEN. Every transaction: [deploy record](STUDIO_DEV_DEPLOY.md).
+
 ---
 
 ## The trust problem

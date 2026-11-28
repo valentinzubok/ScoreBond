@@ -180,7 +180,13 @@ function BondCard({
     <article className="card" style={{ marginTop: "1rem" }}>
       <div className="head">
         <span className="id">{b.bond_id}</span>
-        <span className="muted">{STATUS[b.status] || b.status}</span>
+        <span className="muted">
+          {b.status === "met"
+            ? `MET · the provider ${b.paid ? "took back" : "may take back"} ${fmtGen(b.bond)} GEN`
+            : b.status === "breached"
+              ? `BREACHED · the client ${b.paid ? "took" : "may take"} ${fmtGen(b.bond)} GEN`
+              : STATUS[b.status] || b.status}
+        </span>
       </div>
       <p>
         <button className="ghost tiny" onClick={onPick}>
