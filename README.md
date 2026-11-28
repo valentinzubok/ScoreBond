@@ -66,8 +66,8 @@ list_bonds(offset, limit) / get_events(offset, limit)      paged, no global cap
 
 **What you still trust:** that the rubric asks for what you were promised (the provider writes it:
 read it before you buy the service), and that validators agree on which side of the bar the work falls.
-Scores vary a little between readings; a borderline score does not settle on luck, it makes the round fail
-and it is sent again.
+Scores vary a little between readings. A round on which validators split records nothing; the first round they agree on is recorded, whichever side it
+lands. For a borderline case that can be chance: three rounds reduce it, they do not remove it.
 
 **Known limits of this deployment** (changing them needs a new contract):
 
@@ -110,7 +110,7 @@ button to take it back.
 
 ```bash
 cd web && npm install
-npm test        # 25 tests
+npm test        # 27 tests
 npm run dev     # http://localhost:3021
 ```
 
