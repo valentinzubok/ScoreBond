@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toWei } from "@/lib/amount";
 import { registryPages } from "@/lib/registry";
 import { CHAIN_ID, CONTRACT_ADDRESS, DEMO_DELIVERY, DEMO_RUBRIC, EXPLORER, GITHUB, txUrl } from "@/lib/config";
 import {
@@ -46,13 +47,6 @@ const fmtGen = (wei: string | number | undefined) => {
   const whole = v / BigInt(10 ** 18);
   const frac = (v % BigInt(10 ** 18)).toString().padStart(18, "0").replace(/0+$/, "");
   return frac ? `${whole}.${frac.slice(0, 6)}` : `${whole}`;
-};
-
-/** GEN typed by a person as wei, or "" when it is not a number. */
-const toWei = (text: string) => {
-  const m = /^(\d+)(?:\.(\d{1,18}))?$/.exec(text.trim());
-  if (!m) return "";
-  return (BigInt(m[1]) * BigInt(10 ** 18) + BigInt((m[2] || "").padEnd(18, "0") || "0")).toString();
 };
 
 const STATUS: Record<string, string> = {
@@ -487,8 +481,15 @@ export function ScoreBondApp() {
                 className="ghost tiny"
                 disabled={!!busy}
                 onClick={() => {
-                  const before = credit;
-                  void run("withdraw_credit", () => withdrawCredit(acct, provider, onStage), async () => creditOutcome(before, await getCredit(acct)));
+                  let before = BigInt(0);
+                  void run(
+                    "withdraw_credit",
+                    async () => {
+                      before = await getCredit(acct);
+                      return withdrawCredit(acct, provider, onStage);
+                    },
+                    async () => creditOutcome(before, await getCredit(acct)),
+                  );
                 }}
               >
                 take it back
@@ -559,41 +560,41 @@ export function ScoreBondApp() {
         <section className="card">
           <h2>Post a bond</h2>
           <label htmlFor="bid">Bond id</label>
-          <input id="bid" value={bid} onChange={(e) => setBid(e.target.value)} />
+          <input id="bid" maxLength={64} value={bid} onChange={(e) => setBid(e.target.value)} />
           <label htmlFor="client">Client address (the party the bond protects)</label>
           <input id="client" value={client} placeholder="0x…" onChange={(e) => setClient(e.target.value)} />
           <label htmlFor="title">Title</label>
-          <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input id="title" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
           <label htmlFor="rubric">Rubric validators score against</label>
-          <textarea id="rubric" rows={3} value={rubric} onChange={(e) => setRubric(e.target.value)} />
+          <textarea id="rubric" maxLength={600} rows={3} value={rubric} onChange={(e) => setRubric(e.target.value)} />
           <div className="grid2">
             <div>
               <label htmlFor="bond">Bond (GEN, at least 1)</label>
-              <input id="bond" value={bondGen} onChange={(e) => setBondGen(e.target.value)} />
+              <input id="bond" inputMode="decimal" value={bondGen} onChange={(e) => setBondGen(e.target.value)} />
             </div>
             <div>
               <label htmlFor="pass">Bar per delivery (1–100)</label>
-              <input id="pass" value={passScore} onChange={(e) => setPassScore(e.target.value)} />
+              <input id="pass" inputMode="numeric" value={passScore} onChange={(e) => setPassScore(e.target.value)} />
             </div>
             <div>
               <label htmlFor="promised">Deliveries promised (1–3)</label>
-              <input id="promised" value={promised} onChange={(e) => setPromised(e.target.value)} />
+              <input id="promised" inputMode="numeric" value={promised} onChange={(e) => setPromised(e.target.value)} />
             </div>
             <div>
               <label htmlFor="rounds">Scoring rounds (1 or 3)</label>
-              <input id="rounds" value={roundsReq} onChange={(e) => setRoundsReq(e.target.value)} />
+              <input id="rounds" inputMode="numeric" value={roundsReq} onChange={(e) => setRoundsReq(e.target.value)} />
             </div>
             <div>
               <label htmlFor="dwin">Delivery window (s)</label>
-              <input id="dwin" value={deliveryWindow} onChange={(e) => setDeliveryWindow(e.target.value)} />
+              <input id="dwin" inputMode="numeric" value={deliveryWindow} onChange={(e) => setDeliveryWindow(e.target.value)} />
             </div>
             <div>
               <label htmlFor="swin">Scoring window after it (s)</label>
-              <input id="swin" value={scoreWindow} onChange={(e) => setScoreWindow(e.target.value)} />
+              <input id="swin" inputMode="numeric" value={scoreWindow} onChange={(e) => setScoreWindow(e.target.value)} />
             </div>
             <div>
               <label htmlFor="interval">Interval between rounds (s)</label>
-              <input id="interval" value={interval} onChange={(e) => setIntervalSeconds(e.target.value)} />
+              <input id="interval" inputMode="numeric" value={interval} onChange={(e) => setIntervalSeconds(e.target.value)} />
             </div>
           </div>
           <button disabled={disabled || !bid || !client || !title || !rubric || bondWei === ""} onClick={doOpen}>
@@ -614,7 +615,7 @@ export function ScoreBondApp() {
             below and press <em>hand in the delivery page</em>.
           </p>
           <label htmlFor="durl">Delivery page (https, at most 3000 characters)</label>
-          <input id="durl" value={deliveryUrl} onChange={(e) => setDeliveryUrl(e.target.value)} />
+          <input id="durl" maxLength={2048} value={deliveryUrl} onChange={(e) => setDeliveryUrl(e.target.value)} />
           <ol className="decide">
             <li>The provider posts the bond and delivers before the delivery deadline.</li>
             <li>Anyone runs scoring rounds, a full interval apart per delivery.</li>
