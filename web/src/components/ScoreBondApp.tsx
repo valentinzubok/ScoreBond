@@ -121,7 +121,7 @@ function DeliveryView({
       </strong>{" "}
       <span className="muted">
         · {utc(d.delivered_at)} · page sha-256 {d.content_hash.slice(0, 12)}… ·{" "}
-        <button className="ghost tiny" onClick={() => setShowPage(!showPage)}>
+        <button className="ghost tiny" aria-expanded={showPage} onClick={() => setShowPage(!showPage)}>
           {showPage ? "hide the frozen page" : `show the frozen page (${d.total_chars} chars)`}
         </button>
       </span>
