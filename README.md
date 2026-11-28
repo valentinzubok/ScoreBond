@@ -79,6 +79,21 @@ lands. For a borderline case that can be chance: three rounds reduce it, they do
   delivery before relying on the bond.
 - The fencing and flagging of instruction-like text are covered by unit tests; no injection page was run against live validators.
 
+## If nobody decides in time
+
+Every stage has a fixed deadline and a fixed default. A default favours one side; it is a rule, not a verdict.
+
+| If | Then | Who gets the money |
+|---|---|---|
+| a delivery is missing after the delivery deadline | `settle` breaches the bond, if called before the final deadline | the client |
+| a delivery is still unscored at the final deadline | `expire`: VOID | the provider |
+| nobody calls `settle` before the final deadline | `expire`: VOID, whatever was or was not delivered | the provider |
+
+Nothing happens by itself: after a deadline somebody has to send the call that closes the stage.
+
+**Ids are case-sensitive**, and the check also lets through a few non-ASCII lookalikes (for example the Kelvin sign
+for `k`): identify a bond by its provider as well as by its id.
+
 ## Live
 
 | | |
