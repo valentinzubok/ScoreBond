@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toWei } from "@/lib/amount";
 import { registryPages } from "@/lib/registry";
 import { CHAIN_ID, CONTRACT_ADDRESS, DEMO_DELIVERY, DEMO_RUBRIC, EXPLORER, GITHUB, txUrl } from "@/lib/config";
@@ -347,10 +347,16 @@ export function ScoreBondApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address]);
 
+  // A finalization arrives minutes later: read with the list size and account of that moment.
+  const latestRefresh = useRef(refresh);
+  useEffect(() => {
+    latestRefresh.current = refresh;
+  });
+
   const onStage = (next: TxStage, hash: string) => {
     setTx(hash);
     setStage(next);
-    if (next === "finalized") void refresh();
+    if (next === "finalized") void latestRefresh.current();
   };
 
   /** Send, then decide success from chain state - never from the receipt alone. */
@@ -511,6 +517,12 @@ export function ScoreBondApp() {
               <strong>{outcome.title}.</strong> {outcome.detail}
             </p>
           )}
+          {busy && (
+            <p className="muted" role="status">
+              In progress: {busy}. A transaction can take a minute or more; keep this tab open.
+            </p>
+          )}
+          {!address && <p className="muted">Reading works without a wallet. Connect MetaMask to send a transaction.</p>}
           {walletError && <p className="msg" role="alert">{walletError}</p>}
           {err && <p className="msg" role="alert">{err}</p>}
           {tx && (
