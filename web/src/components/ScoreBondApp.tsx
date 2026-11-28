@@ -512,6 +512,20 @@ export function ScoreBondApp() {
         <Flow />
       </section>
 
+      {/* Static on purpose: readable at once, whatever the RPC limit does. Amounts are from the deploy record. */}
+      <section className="card" aria-label="Demo run">
+        <h2>Demo run, recorded on chain</h2>
+        <p>
+          <code>met-1</code>: scored 100 against a bar of 70: the provider took the 2 GEN bond back.
+        </p>
+        <p>
+          <code>breach-1</code>: two promised deliveries scored 100 and 15 (bar 70): the client took the 3 GEN bond.
+        </p>
+        <p className="muted">
+          Every transaction: <a href={`${GITHUB}/blob/main/STUDIO_DEV_DEPLOY.md`}>deploy record</a> · the same records are read live below.
+        </p>
+      </section>
+
       <section className="card" style={{ marginTop: "1rem" }}>
         <h2>Before you rely on a bond: what is fixed, and what you trust</h2>
         <ul className="decide">

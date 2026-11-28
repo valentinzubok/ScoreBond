@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "ScoreBond",
   description:
     "A service guarantee: validators score each delivery against a fixed rubric and the contract pays the bond to whoever the total names. GenLayer Studio Dev (chain 61997).",
+  icons: { icon: `${process.env.NEXT_BASE_PATH || ""}/logo.png` },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
