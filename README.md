@@ -133,7 +133,7 @@ npm run dev     # http://localhost:3021
 
 ```bash
 pip install -r requirements-dev.txt
-python3 -m pytest -q      # 92 tests
+python3 -m pytest -q      # 94 tests
 ```
 
 [`tests/test_scorebond.py`](tests/test_scorebond.py): the outcomes and who may collect; ten kinds of

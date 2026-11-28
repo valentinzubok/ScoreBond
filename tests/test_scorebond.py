@@ -5,6 +5,7 @@ validators see and cannot change, the deadlines (settle and expire never overlap
 paid, evidence kept per round, registry capacity, refused payable calls, books that balance.
 """
 
+import hashlib
 import json
 import pathlib
 import random
@@ -825,3 +826,30 @@ def test_a_consensus_answer_whose_passes_contradicts_its_score_fails_the_contrac
 
 def test_the_bond_no_longer_keeps_a_total_threshold():
     assert "needed_score" not in SOURCE and "passes_required" in SOURCE
+
+
+# Non-Latin text: the caps count characters (not bytes) and the stored hash is sha-256 of utf-8.
+def wide(n):
+    """Exactly n characters of Cyrillic and emoji, with nothing a normaliser would collapse."""
+    return ("Отчёт🙂" * (n // 6 + 1))[:n]
+
+
+def sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def test_unicode_delivery_at_the_cap_is_counted_in_characters(env):
+    mod, gl, c = env
+    open_b(gl, c)
+    gl.pages[D1] = wide(3000)
+    deliver(gl, c)
+    frozen = json.loads(c.get_delivery("b1", 1))
+    assert frozen["total_chars"] == 3000 and frozen["content_hash"] == sha(frozen["text"])
+
+
+def test_unicode_delivery_one_character_over_the_cap_is_refused(env):
+    mod, gl, c = env
+    open_b(gl, c)
+    gl.pages[D1] = wide(3001)
+    with pytest.raises(mod.gl.vm.UserError, match="at most 3000"):
+        deliver(gl, c)
