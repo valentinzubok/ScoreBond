@@ -90,6 +90,7 @@ function Flow() {
 }
 
 function DeliveryView({
+  now,
   b,
   d,
   rounds,
@@ -97,6 +98,7 @@ function DeliveryView({
   disabled,
   onScore,
 }: {
+  now: number;
   b: Bond;
   d: Delivery;
   rounds: RoundRecord[];
@@ -106,7 +108,8 @@ function DeliveryView({
 }) {
   const [showPage, setShowPage] = useState(false);
   // Once the bond is settled or past its final deadline, an unscored delivery stays unscored.
-  const closed = b.status !== "open" || Date.now() / 1000 >= b.final_deadline;
+  // Chain time from the schedule, never the browser clock.
+  const closed = b.status !== "open" || now >= b.final_deadline;
   return (
     <li>
       <strong>
@@ -208,6 +211,7 @@ function BondCard({
         <ul className="timeline">
           {deliveries.map((d) => (
             <DeliveryView
+              now={sch?.now ?? 0}
               key={d.n}
               b={b}
               d={d}
