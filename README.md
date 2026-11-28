@@ -59,7 +59,7 @@ list_bonds(offset, limit) / get_events(offset, limit)      paged, no global cap
 | Can one odd reading decide the bond? | With `score_rounds = 3` the final score of a delivery is the **median** of three readings a full interval apart, computed in code. An odd number of rounds is required, so the median is always one real reading. |
 | What is scored? | The page frozen whole when the provider delivered it (at most 3000 characters, so validators read all of it). Editing the live page afterwards changes nothing. |
 | What if validators cannot score? | An `unscored` round counts for nothing and is kept as evidence. A delivery nobody could score by the final deadline ends the bond VOID: the bond returns to the provider. |
-| Can the provider skip a delivery? | A promised delivery that never came cannot pass, so the bond is breached. Settlement counts deliveries that reached the bar, not a sum of scores, so one strong delivery cannot cover a failed one. |
+| Can the provider skip a delivery? | A promised delivery that never came cannot pass, so `settle` breaches the bond. Somebody has to call it before the final deadline (see the limits below). Settlement counts deliveries that reached the bar, not a sum of scores, so one strong delivery cannot cover a failed one. |
 | Can transaction order choose who is paid? | No. `score` and `settle` work only before the final deadline and `expire` only at or after it; `get_schedule` never offers both. |
 | Can the registry fill up? | No cap: bonds, deliveries, rounds and events live in `TreeMap`s with a `DynArray` index; a bond costs at least 1 GEN; views are paged. |
 | A refused call that swallows money? | Payable calls never raise once value is attached: what cannot be escrowed becomes a credit and `withdraw_credit` pays it back. |
@@ -68,6 +68,16 @@ list_bonds(offset, limit) / get_events(offset, limit)      paged, no global cap
 read it before you buy the service), and that validators agree on which side of the bar the work falls.
 Scores vary a little between readings; a borderline score does not settle on luck, it makes the round fail
 and it is sent again.
+
+**Known limits of this deployment** (changing them needs a new contract):
+
+- **A breach is not automatic.** Somebody (anyone may) has to call `settle` between the delivery deadline and the
+  final deadline; `get_schedule` shows both. That window can be as short as `score_rounds x round_interval + 60`
+  seconds. If nobody does, only `expire` is left: the bond is VOID and returns to the provider.
+- **An unscorable delivery protects the provider.** A page validators cannot score, or cannot agree on, stays
+  unscored, `settle` waits for it, and at the final deadline the bond returns to the provider. Read each frozen
+  delivery before relying on the bond.
+- The fencing and flagging of instruction-like text are covered by unit tests; no injection page was run against live validators.
 
 ## Live
 
@@ -100,7 +110,7 @@ button to take it back.
 
 ```bash
 cd web && npm install
-npm test        # 13 tests
+npm test        # 25 tests
 npm run dev     # http://localhost:3021
 ```
 
