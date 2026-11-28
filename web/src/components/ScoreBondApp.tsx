@@ -111,10 +111,13 @@ function DeliveryView({
   onScore: () => void;
 }) {
   const [showPage, setShowPage] = useState(false);
+  // Once the bond is settled or past its final deadline, an unscored delivery stays unscored.
+  const closed = b.status !== "open" || Date.now() / 1000 >= b.final_deadline;
   return (
     <li>
       <strong>
-        delivery {d.n}: {d.final_score >= 0 ? `final score ${d.final_score}/100` : `scoring · ${d.scores.length} of ${b.score_rounds} readings`}
+        delivery {d.n}:{" "}
+        {d.final_score >= 0 ? `final score ${d.final_score}/100` : `${closed ? "never scored" : "scoring"} · ${d.scores.length} of ${b.score_rounds} readings`}
       </strong>{" "}
       <span className="muted">
         · {utc(d.delivered_at)} · page sha-256 {d.content_hash.slice(0, 12)}… ·{" "}
@@ -140,9 +143,9 @@ function DeliveryView({
           </li>
         ))}
       </ul>
-      {d.final_score < 0 && (
+      {d.final_score < 0 && !closed && (
         <button className="ghost tiny" disabled={disabled || !canScore} onClick={onScore}>
-          {canScore ? "run a scoring round" : `next round from ${utc(d.last_round_at + b.round_interval)}`}
+          {canScore ? "run a scoring round" : d.last_round_at > 0 ? `next round from ${utc(d.last_round_at + b.round_interval)}` : "scoring is not open yet"}
         </button>
       )}
     </li>
