@@ -127,7 +127,7 @@ button to take it back.
 
 ```bash
 cd web && npm install
-npm test        # 31 tests
+npm test        # 33 tests
 npm run dev     # http://localhost:3021
 ```
 
